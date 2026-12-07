@@ -27,6 +27,7 @@ shinyModuleUserInterface <- function(id, label) {
             readChar(fileName, file.info(fileName)$size)
           )
         ),
+        numericInput(ns("alertMinLocations"), "Alert at locations", value = 1, min = 1),
         uiOutput(ns("TabUI"))
       )
     )
@@ -73,5 +74,11 @@ shinyModule <- function(input, output, session, data) {
   ##--## end of example ##--##
   
   # data must be returned. Either the unmodified input data, or the modified data by the app
-  return(reactive({ current() }))
+  return(reactive({
+    # optional: raise an alert (mailed by MoveApps if the workflow asks for it)
+    if (isTRUE(nrow(current()) >= input$alertMinLocations)) {
+      moveapps::alert("The data reached the alert threshold of locations")
+    }
+    current()
+  }))
 }
